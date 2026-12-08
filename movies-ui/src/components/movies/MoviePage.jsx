@@ -49,9 +49,7 @@ function MoviePage() {
     const titleError = form.title.trim() === ''
     const directorError = form.director.trim() === ''
     const yearValue = parseInt(form.year, 10)
-    const yearError =
-      isNaN(yearValue) ||
-      yearValue < 1888
+    const yearError = isNaN(yearValue) || yearValue < 1888
 
     setForm((prev) => ({
       ...prev,

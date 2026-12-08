@@ -48,11 +48,7 @@ function MovieForm({ form, handleChange, handleSaveMovie, clearForm }) {
         onChange={handleChange}
         value={form.year}
         error={form.yearError}
-        helperText={
-          form.yearError
-            ? `Enter a year after 1888`
-            : ''
-        }
+        helperText={form.yearError ? `Enter a year after 1888` : ''}
       />
       <Stack direction='row' spacing={1}>
         <Button fullWidth type='submit' variant='contained' color='primary'>
