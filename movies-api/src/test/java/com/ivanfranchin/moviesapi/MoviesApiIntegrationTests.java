@@ -8,20 +8,17 @@ import com.ivanfranchin.moviesapi.movie.dto.MovieResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 class MoviesApiIntegrationTests {
 
-  @Autowired private TestRestTemplate restTemplate;
+  @Autowired private RestTestClient restTestClient;
   @Autowired private MovieRepository movieRepository;
 
   private static final String MOVIES_URL = "/api/movies";
@@ -35,21 +32,33 @@ class MoviesApiIntegrationTests {
 
   private MovieResponse addMovie(String imdbId, String title, String director, int year) {
     AddMovieRequest request = new AddMovieRequest(imdbId, title, director, year);
-    ResponseEntity<MovieResponse> response =
-        restTemplate.postForEntity(MOVIES_URL, request, MovieResponse.class);
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-    return response.getBody();
+    return restTestClient
+        .post()
+        .uri(MOVIES_URL)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(request)
+        .exchange()
+        .expectStatus()
+        .isCreated()
+        .returnResult(MovieResponse.class)
+        .getResponseBody();
   }
 
   // -- GET /api/movies --
 
   @Test
   public void testGetMoviesReturnsEmptyListWhenNoMoviesExist() {
-    ResponseEntity<MovieResponse[]> response =
-        restTemplate.getForEntity(MOVIES_URL, MovieResponse[].class);
+    MovieResponse[] movies =
+        restTestClient
+            .get()
+            .uri(MOVIES_URL)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .returnResult(MovieResponse[].class)
+            .getResponseBody();
 
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-    assertThat(response.getBody()).isEmpty();
+    assertThat(movies).isEmpty();
   }
 
   @Test
@@ -57,11 +66,17 @@ class MoviesApiIntegrationTests {
     addMovie("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
     addMovie("tt0119698", "Princess Mononoke", "Hayao Miyazaki", 1997);
 
-    ResponseEntity<MovieResponse[]> response =
-        restTemplate.getForEntity(MOVIES_URL, MovieResponse[].class);
+    MovieResponse[] movies =
+        restTestClient
+            .get()
+            .uri(MOVIES_URL)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .returnResult(MovieResponse[].class)
+            .getResponseBody();
 
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-    assertThat(response.getBody()).hasSize(2);
+    assertThat(movies).hasSize(2);
   }
 
   // -- GET /api/movies/{imdbId} --
@@ -70,11 +85,16 @@ class MoviesApiIntegrationTests {
   public void testGetMovieReturnsCorrectMovieWhenFound() {
     addMovie("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
 
-    ResponseEntity<MovieResponse> response =
-        restTemplate.getForEntity(MOVIES_URL + "/tt0120804", MovieResponse.class);
+    MovieResponse body =
+        restTestClient
+            .get()
+            .uri(MOVIES_URL + "/tt0120804")
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .returnResult(MovieResponse.class)
+            .getResponseBody();
 
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-    MovieResponse body = response.getBody();
     assertThat(body).isNotNull();
     assertThat(body.imdbId()).isEqualTo("tt0120804");
     assertThat(body.title()).isEqualTo("Resident Evil");
@@ -84,10 +104,13 @@ class MoviesApiIntegrationTests {
 
   @Test
   public void testGetMovieReturns404WhenNotFound() {
-    ResponseEntity<String> response =
-        restTemplate.getForEntity(MOVIES_URL + "/tt9999999", String.class);
-
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    restTestClient
+        .get()
+        .uri(MOVIES_URL + "/tt9999999")
+        .exchange()
+        .expectStatus()
+        .isNotFound()
+        .expectBody(String.class);
   }
 
   // -- POST /api/movies --
@@ -97,11 +120,18 @@ class MoviesApiIntegrationTests {
     AddMovieRequest request =
         new AddMovieRequest("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
 
-    ResponseEntity<MovieResponse> response =
-        restTemplate.postForEntity(MOVIES_URL, request, MovieResponse.class);
+    MovieResponse body =
+        restTestClient
+            .post()
+            .uri(MOVIES_URL)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(request)
+            .exchange()
+            .expectStatus()
+            .isCreated()
+            .returnResult(MovieResponse.class)
+            .getResponseBody();
 
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-    MovieResponse body = response.getBody();
     assertThat(body).isNotNull();
     assertThat(body.imdbId()).isEqualTo("tt0120804");
     assertThat(body.title()).isEqualTo("Resident Evil");
@@ -111,9 +141,15 @@ class MoviesApiIntegrationTests {
   public void testAddMovieReturns400WhenImdbIdIsBlank() {
     AddMovieRequest request = new AddMovieRequest("", "Resident Evil", "Paul W.S. Anderson", 2002);
 
-    ResponseEntity<String> response = restTemplate.postForEntity(MOVIES_URL, request, String.class);
-
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    restTestClient
+        .post()
+        .uri(MOVIES_URL)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(request)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody(String.class);
   }
 
   @Test
@@ -121,9 +157,15 @@ class MoviesApiIntegrationTests {
     AddMovieRequest request =
         new AddMovieRequest("tt0120804", "Resident Evil", "Paul W.S. Anderson", -1);
 
-    ResponseEntity<String> response = restTemplate.postForEntity(MOVIES_URL, request, String.class);
-
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    restTestClient
+        .post()
+        .uri(MOVIES_URL)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(request)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody(String.class);
   }
 
   // -- DELETE /api/movies/{imdbId} --
@@ -132,24 +174,32 @@ class MoviesApiIntegrationTests {
   public void testDeleteMovieReturns204AndRemovesIt() {
     addMovie("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
 
-    ResponseEntity<Void> deleteResponse =
-        restTemplate.exchange(
-            MOVIES_URL + "/tt0120804", HttpMethod.DELETE, HttpEntity.EMPTY, Void.class);
-
-    assertThat(deleteResponse.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    restTestClient
+        .delete()
+        .uri(MOVIES_URL + "/tt0120804")
+        .exchange()
+        .expectStatus()
+        .isNoContent()
+        .expectBody(Void.class);
 
     // Verify movie is gone
-    ResponseEntity<String> getResponse =
-        restTemplate.getForEntity(MOVIES_URL + "/tt0120804", String.class);
-    assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    restTestClient
+        .get()
+        .uri(MOVIES_URL + "/tt0120804")
+        .exchange()
+        .expectStatus()
+        .isNotFound()
+        .expectBody(String.class);
   }
 
   @Test
   public void testDeleteMovieReturns404WhenNotFound() {
-    ResponseEntity<String> response =
-        restTemplate.exchange(
-            MOVIES_URL + "/tt9999999", HttpMethod.DELETE, HttpEntity.EMPTY, String.class);
-
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    restTestClient
+        .delete()
+        .uri(MOVIES_URL + "/tt9999999")
+        .exchange()
+        .expectStatus()
+        .isNotFound()
+        .expectBody(String.class);
   }
 }
