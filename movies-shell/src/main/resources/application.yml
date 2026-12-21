@@ -8,11 +8,14 @@ spring:
           truststore:
             location: classpath:keystore.p12
             password: secret
+  http:
+    serviceclient:
+      movies-api:
+        base-url: https://localhost:8443
+        ssl:
+          bundle: my-client-bundle
   shell:
     interactive:
       enabled: true
-
-movies-api:
-  url: https://localhost:8443
 
 logging.level.root: off

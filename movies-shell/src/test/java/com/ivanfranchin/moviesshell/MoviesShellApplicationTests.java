@@ -6,8 +6,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 // Loads the full Spring Boot application context, exercising the entire auto-configuration
-// chain — in particular MoviesApiClientConfig (RestClient, SSL bundle, movies-api.url,
-// HttpServiceProxyFactory). MoviesCommandsTests uses a @ShellTest slice that never touches
+// chain — in particular MoviesApiClientConfig (ImportHttpServices, SSL bundle, movies-api
+// base-url). MoviesCommandsTests uses a @ShellTest slice that never touches
 // any of that, so a misconfigured bean there would go undetected without this test.
 @SpringBootTest
 class MoviesShellApplicationTests {
