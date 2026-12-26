@@ -44,7 +44,7 @@ class MoviesControllerTests {
   // -- GET /api/movies --
 
   @Test
-  public void testGetMoviesReturnsEmptyArrayWhenNoMoviesExist() throws Exception {
+  void testGetMoviesReturnsEmptyArrayWhenNoMoviesExist() throws Exception {
     when(movieService.getMovies()).thenReturn(List.of());
 
     mockMvc
@@ -55,7 +55,7 @@ class MoviesControllerTests {
   }
 
   @Test
-  public void testGetMoviesReturnsAllMovies() throws Exception {
+  void testGetMoviesReturnsAllMovies() throws Exception {
     Movie movie1 = buildMovie("tt0120804");
     Movie movie2 = buildMovie("tt0119698");
     when(movieService.getMovies()).thenReturn(List.of(movie1, movie2));
@@ -71,7 +71,7 @@ class MoviesControllerTests {
   // -- GET /api/movies/{imdbId} --
 
   @Test
-  public void testGetMovieReturnsMovieWhenFound() throws Exception {
+  void testGetMovieReturnsMovieWhenFound() throws Exception {
     Movie movie = buildMovie("tt0120804");
     when(movieService.validateAndGetMovie("tt0120804")).thenReturn(movie);
 
@@ -85,7 +85,7 @@ class MoviesControllerTests {
   }
 
   @Test
-  public void testGetMovieReturns404WhenNotFound() throws Exception {
+  void testGetMovieReturns404WhenNotFound() throws Exception {
     when(movieService.validateAndGetMovie("tt9999999"))
         .thenThrow(new MovieNotFoundException("tt9999999"));
 
@@ -95,7 +95,7 @@ class MoviesControllerTests {
   // -- POST /api/movies --
 
   @Test
-  public void testAddMovieReturns201WithCreatedMovie() throws Exception {
+  void testAddMovieReturns201WithCreatedMovie() throws Exception {
     AddMovieRequest request =
         new AddMovieRequest("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
     Movie movie = request.toDomain();
@@ -114,7 +114,7 @@ class MoviesControllerTests {
   }
 
   @Test
-  public void testAddMovieReturns400WhenImdbIdIsBlank() throws Exception {
+  void testAddMovieReturns400WhenImdbIdIsBlank() throws Exception {
     AddMovieRequest request = new AddMovieRequest("", "Resident Evil", "Paul W.S. Anderson", 2002);
 
     mockMvc
@@ -126,7 +126,7 @@ class MoviesControllerTests {
   }
 
   @Test
-  public void testAddMovieReturns400WhenTitleIsBlank() throws Exception {
+  void testAddMovieReturns400WhenTitleIsBlank() throws Exception {
     AddMovieRequest request = new AddMovieRequest("tt0120804", "", "Paul W.S. Anderson", 2002);
 
     mockMvc
@@ -138,7 +138,7 @@ class MoviesControllerTests {
   }
 
   @Test
-  public void testAddMovieReturns400WhenDirectorIsBlank() throws Exception {
+  void testAddMovieReturns400WhenDirectorIsBlank() throws Exception {
     AddMovieRequest request = new AddMovieRequest("tt0120804", "Resident Evil", "", 2002);
 
     mockMvc
@@ -150,7 +150,7 @@ class MoviesControllerTests {
   }
 
   @Test
-  public void testAddMovieReturns400WhenYearIsNegative() throws Exception {
+  void testAddMovieReturns400WhenYearIsNegative() throws Exception {
     AddMovieRequest request =
         new AddMovieRequest("tt0120804", "Resident Evil", "Paul W.S. Anderson", -1);
 
@@ -163,7 +163,7 @@ class MoviesControllerTests {
   }
 
   @Test
-  public void testAddMovieReturns400WhenYearIsZero() throws Exception {
+  void testAddMovieReturns400WhenYearIsZero() throws Exception {
     AddMovieRequest request =
         new AddMovieRequest("tt0120804", "Resident Evil", "Paul W.S. Anderson", 0);
 
@@ -178,7 +178,7 @@ class MoviesControllerTests {
   // -- DELETE /api/movies/{imdbId} --
 
   @Test
-  public void testDeleteMovieReturns204() throws Exception {
+  void testDeleteMovieReturns204() throws Exception {
     Movie movie = buildMovie("tt0120804");
     when(movieService.validateAndGetMovie("tt0120804")).thenReturn(movie);
 
@@ -188,7 +188,7 @@ class MoviesControllerTests {
   }
 
   @Test
-  public void testDeleteMovieReturns404WhenNotFound() throws Exception {
+  void testDeleteMovieReturns404WhenNotFound() throws Exception {
     when(movieService.validateAndGetMovie("tt9999999"))
         .thenThrow(new MovieNotFoundException("tt9999999"));
 

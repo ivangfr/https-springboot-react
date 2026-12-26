@@ -47,7 +47,7 @@ class MoviesApiIntegrationTests {
   // -- GET /api/movies --
 
   @Test
-  public void testGetMoviesReturnsEmptyListWhenNoMoviesExist() {
+  void testGetMoviesReturnsEmptyListWhenNoMoviesExist() {
     MovieResponse[] movies =
         restTestClient
             .get()
@@ -62,7 +62,7 @@ class MoviesApiIntegrationTests {
   }
 
   @Test
-  public void testGetMoviesReturnsPersistedMovies() {
+  void testGetMoviesReturnsPersistedMovies() {
     addMovie("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
     addMovie("tt0119698", "Princess Mononoke", "Hayao Miyazaki", 1997);
 
@@ -82,7 +82,7 @@ class MoviesApiIntegrationTests {
   // -- GET /api/movies/{imdbId} --
 
   @Test
-  public void testGetMovieReturnsCorrectMovieWhenFound() {
+  void testGetMovieReturnsCorrectMovieWhenFound() {
     addMovie("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
 
     MovieResponse body =
@@ -103,7 +103,7 @@ class MoviesApiIntegrationTests {
   }
 
   @Test
-  public void testGetMovieReturns404WhenNotFound() {
+  void testGetMovieReturns404WhenNotFound() {
     restTestClient
         .get()
         .uri(MOVIES_URL + "/tt9999999")
@@ -116,7 +116,7 @@ class MoviesApiIntegrationTests {
   // -- POST /api/movies --
 
   @Test
-  public void testAddMovieReturns201WithCreatedMovieBody() {
+  void testAddMovieReturns201WithCreatedMovieBody() {
     AddMovieRequest request =
         new AddMovieRequest("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
 
@@ -138,7 +138,7 @@ class MoviesApiIntegrationTests {
   }
 
   @Test
-  public void testAddMovieReturns400WhenImdbIdIsBlank() {
+  void testAddMovieReturns400WhenImdbIdIsBlank() {
     AddMovieRequest request = new AddMovieRequest("", "Resident Evil", "Paul W.S. Anderson", 2002);
 
     restTestClient
@@ -153,7 +153,7 @@ class MoviesApiIntegrationTests {
   }
 
   @Test
-  public void testAddMovieReturns400WhenYearIsNegative() {
+  void testAddMovieReturns400WhenYearIsNegative() {
     AddMovieRequest request =
         new AddMovieRequest("tt0120804", "Resident Evil", "Paul W.S. Anderson", -1);
 
@@ -171,7 +171,7 @@ class MoviesApiIntegrationTests {
   // -- DELETE /api/movies/{imdbId} --
 
   @Test
-  public void testDeleteMovieReturns204AndRemovesIt() {
+  void testDeleteMovieReturns204AndRemovesIt() {
     addMovie("tt0120804", "Resident Evil", "Paul W.S. Anderson", 2002);
 
     restTestClient
@@ -193,7 +193,7 @@ class MoviesApiIntegrationTests {
   }
 
   @Test
-  public void testDeleteMovieReturns404WhenNotFound() {
+  void testDeleteMovieReturns404WhenNotFound() {
     restTestClient
         .delete()
         .uri(MOVIES_URL + "/tt9999999")

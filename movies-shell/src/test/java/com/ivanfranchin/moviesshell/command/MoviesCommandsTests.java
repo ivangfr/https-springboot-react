@@ -32,7 +32,7 @@ class MoviesCommandsTests {
   // ------------------------------------------------------------------
 
   @Test
-  public void getMovies_whenApiReturnsMovies_thenOutputContainsStatusAndBody() throws Exception {
+  void getMovies_whenApiReturnsMovies_thenOutputContainsStatusAndBody() throws Exception {
     MovieResponse movie1 =
         new MovieResponse("tt0111161", "The Shawshank Redemption", "Frank Darabont", 1994);
     MovieResponse movie2 =
@@ -48,8 +48,7 @@ class MoviesCommandsTests {
   }
 
   @Test
-  public void getMovies_whenApiReturnsEmptyList_thenOutputContainsStatusAndEmptyList()
-      throws Exception {
+  void getMovies_whenApiReturnsEmptyList_thenOutputContainsStatusAndEmptyList() throws Exception {
     when(moviesApiClient.getMovies()).thenReturn(ResponseEntity.ok(List.of()));
 
     ShellAssertions.assertThat(shellTestClient.sendCommand("get-movies"))
@@ -58,7 +57,7 @@ class MoviesCommandsTests {
   }
 
   @Test
-  public void getMovies_whenApiThrowsException_thenOutputContainsErrorMessage() throws Exception {
+  void getMovies_whenApiThrowsException_thenOutputContainsErrorMessage() throws Exception {
     when(moviesApiClient.getMovies()).thenThrow(new RuntimeException("Connection refused"));
 
     ShellAssertions.assertThat(shellTestClient.sendCommand("get-movies"))
@@ -70,7 +69,7 @@ class MoviesCommandsTests {
   // ------------------------------------------------------------------
 
   @Test
-  public void getMovie_whenMovieExists_thenOutputContainsStatusAndMovie() throws Exception {
+  void getMovie_whenMovieExists_thenOutputContainsStatusAndMovie() throws Exception {
     MovieResponse movie =
         new MovieResponse("tt0111161", "The Shawshank Redemption", "Frank Darabont", 1994);
     when(moviesApiClient.getMovie("tt0111161")).thenReturn(ResponseEntity.ok(movie));
@@ -84,7 +83,7 @@ class MoviesCommandsTests {
   }
 
   @Test
-  public void getMovie_whenMovieDoesNotExist_thenOutputContainsErrorMessage() throws Exception {
+  void getMovie_whenMovieDoesNotExist_thenOutputContainsErrorMessage() throws Exception {
     when(moviesApiClient.getMovie("tt9999999")).thenThrow(new RuntimeException("404 Not Found"));
 
     ShellAssertions.assertThat(shellTestClient.sendCommand("get-movie --imdbId tt9999999"))
@@ -96,8 +95,7 @@ class MoviesCommandsTests {
   // ------------------------------------------------------------------
 
   @Test
-  public void addMovie_whenRequestIsValid_thenOutputContainsStatusAndCreatedMovie()
-      throws Exception {
+  void addMovie_whenRequestIsValid_thenOutputContainsStatusAndCreatedMovie() throws Exception {
     MovieResponse created =
         new MovieResponse("tt0111161", "The Shawshank Redemption", "Frank Darabont", 1994);
     when(moviesApiClient.addMovie(any(AddMovieRequest.class)))
@@ -114,7 +112,7 @@ class MoviesCommandsTests {
   }
 
   @Test
-  public void addMovie_whenApiThrowsException_thenOutputContainsErrorMessage() throws Exception {
+  void addMovie_whenApiThrowsException_thenOutputContainsErrorMessage() throws Exception {
     when(moviesApiClient.addMovie(any(AddMovieRequest.class)))
         .thenThrow(new RuntimeException("400 Bad Request"));
 
@@ -129,7 +127,7 @@ class MoviesCommandsTests {
   // ------------------------------------------------------------------
 
   @Test
-  public void deleteMovie_whenMovieExists_thenOutputContains204() throws Exception {
+  void deleteMovie_whenMovieExists_thenOutputContains204() throws Exception {
     when(moviesApiClient.deleteMovie("tt0111161")).thenReturn(ResponseEntity.noContent().build());
 
     ShellAssertions.assertThat(shellTestClient.sendCommand("delete-movie --imdbId tt0111161"))
@@ -137,7 +135,7 @@ class MoviesCommandsTests {
   }
 
   @Test
-  public void deleteMovie_whenMovieDoesNotExist_thenOutputContainsErrorMessage() throws Exception {
+  void deleteMovie_whenMovieDoesNotExist_thenOutputContainsErrorMessage() throws Exception {
     when(moviesApiClient.deleteMovie("tt9999999")).thenThrow(new RuntimeException("404 Not Found"));
 
     ShellAssertions.assertThat(shellTestClient.sendCommand("delete-movie --imdbId tt9999999"))

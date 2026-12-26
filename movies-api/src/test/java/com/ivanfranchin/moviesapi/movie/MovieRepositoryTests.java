@@ -36,7 +36,7 @@ class MovieRepositoryTests {
   // -- findById --
 
   @Test
-  public void testFindByIdReturnsMovieWhenExists() {
+  void testFindByIdReturnsMovieWhenExists() {
     persistMovie("tt0120804");
 
     Optional<Movie> result = movieRepository.findById("tt0120804");
@@ -49,7 +49,7 @@ class MovieRepositoryTests {
   }
 
   @Test
-  public void testFindByIdReturnsEmptyWhenNotExists() {
+  void testFindByIdReturnsEmptyWhenNotExists() {
     Optional<Movie> result = movieRepository.findById("tt9999999");
 
     assertThat(result).isEmpty();
@@ -58,7 +58,7 @@ class MovieRepositoryTests {
   // -- save --
 
   @Test
-  public void testSavePersistsMovieWithAllFields() {
+  void testSavePersistsMovieWithAllFields() {
     Movie movie = buildMovie("tt0120804");
 
     Movie saved = movieRepository.save(movie);
@@ -75,7 +75,7 @@ class MovieRepositoryTests {
   // -- delete --
 
   @Test
-  public void testDeleteRemovesMovieFromDatabase() {
+  void testDeleteRemovesMovieFromDatabase() {
     Movie movie = persistMovie("tt0120804");
 
     movieRepository.delete(movie);
@@ -88,14 +88,14 @@ class MovieRepositoryTests {
   // -- findAll --
 
   @Test
-  public void testFindAllReturnsEmptyListWhenNoMoviesExist() {
+  void testFindAllReturnsEmptyListWhenNoMoviesExist() {
     List<Movie> result = movieRepository.findAll();
 
     assertThat(result).isEmpty();
   }
 
   @Test
-  public void testFindAllReturnsAllPersistedMovies() {
+  void testFindAllReturnsAllPersistedMovies() {
     persistMovie("tt0120804");
     persistMovie("tt0119698");
 
