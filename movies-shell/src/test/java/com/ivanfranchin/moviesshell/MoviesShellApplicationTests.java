@@ -18,5 +18,5 @@ class MoviesShellApplicationTests {
   @MockitoBean MoviesApiClient moviesApiClient;
 
   @Test
-  public void contextLoads() {}
+  void contextLoads() {}
 }

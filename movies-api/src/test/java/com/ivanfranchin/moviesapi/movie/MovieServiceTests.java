@@ -18,12 +18,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ExtendWith(SpringExtension.class)
-@Import(MovieServiceImpl.class)
-class MovieServiceImplTests {
+@Import(MovieService.class)
+class MovieServiceTests {
 
   @MockitoBean private MovieRepository movieRepository;
 
-  @Autowired private MovieServiceImpl movieService;
+  @Autowired private MovieService movieService;
 
   // -- helpers --
 
@@ -39,7 +39,7 @@ class MovieServiceImplTests {
   // -- getMovies --
 
   @Test
-  public void testGetMoviesReturnsEmptyListWhenNoMoviesExist() {
+  void testGetMoviesReturnsEmptyListWhenNoMoviesExist() {
     when(movieRepository.findAll()).thenReturn(List.of());
 
     List<Movie> result = movieService.getMovies();
@@ -50,7 +50,7 @@ class MovieServiceImplTests {
   }
 
   @Test
-  public void testGetMoviesReturnsAllMovies() {
+  void testGetMoviesReturnsAllMovies() {
     Movie movie1 = buildMovie("tt0120804");
     Movie movie2 = buildMovie("tt0119698");
     when(movieRepository.findAll()).thenReturn(List.of(movie1, movie2));
@@ -65,7 +65,7 @@ class MovieServiceImplTests {
   // -- validateAndGetMovie --
 
   @Test
-  public void testValidateAndGetMovieReturnsMovieWhenFound() {
+  void testValidateAndGetMovieReturnsMovieWhenFound() {
     Movie movie = buildMovie("tt0120804");
     when(movieRepository.findById("tt0120804")).thenReturn(Optional.of(movie));
 
@@ -77,7 +77,7 @@ class MovieServiceImplTests {
   }
 
   @Test
-  public void testValidateAndGetMovieThrowsWhenNotFound() {
+  void testValidateAndGetMovieThrowsWhenNotFound() {
     when(movieRepository.findById("tt9999999")).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> movieService.validateAndGetMovie("tt9999999"))
@@ -91,7 +91,7 @@ class MovieServiceImplTests {
   // -- saveMovie --
 
   @Test
-  public void testSaveMovieDelegatesToRepositoryAndReturnsResult() {
+  void testSaveMovieDelegatesToRepositoryAndReturnsResult() {
     Movie movie = buildMovie("tt0120804");
     when(movieRepository.save(movie)).thenReturn(movie);
 
@@ -105,7 +105,7 @@ class MovieServiceImplTests {
   // -- deleteMovie --
 
   @Test
-  public void testDeleteMovieDelegatesToRepository() {
+  void testDeleteMovieDelegatesToRepository() {
     Movie movie = buildMovie("tt0120804");
 
     movieService.deleteMovie(movie);

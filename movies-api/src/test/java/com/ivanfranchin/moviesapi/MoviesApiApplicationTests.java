@@ -19,5 +19,5 @@ import org.springframework.boot.test.context.SpringBootTest;
 class MoviesApiApplicationTests {
 
   @Test
-  public void contextLoads() {}
+  void contextLoads() {}
 }
